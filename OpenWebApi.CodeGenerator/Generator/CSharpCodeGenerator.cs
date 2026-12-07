@@ -111,7 +111,7 @@ public sealed class CSharpCodeGenerator
         foreach (var column in columns)
         {
             var name = ToIdentifier(column.Name);
-            if (!column.IsNullable && IsStringType(column.SqlType)) sb.AppendLine("    [Required]");
+            if (!column.IsNullable && IsStringType(column)) sb.AppendLine("    [Required]");
             var length = GetStringLength(column);
             if (length.HasValue) sb.AppendLine($"    [StringLength({length.Value})]");
             var type = GetCSharpType(column);
