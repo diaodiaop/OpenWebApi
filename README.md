@@ -22,27 +22,14 @@
 
 ```text
 OpenWebApi.sln
-├── OpenWebApi/                  # Web API
-│   ├── Controllers/
-│   │   └── ProductController.cs
-│   ├── Models/
-│   ├── Dtos/
-│   ├── Data/
-│   └── ...
-├── Common/
-│   └── ApiResponse.cs
-├── Data/
-│   └── AppDbContext.cs
-├── Dtos/
-│   └── ProductDtos.cs
-├── Models/
-│   └── Product.cs
-├── Properties/
-│   └── launchSettings.json
-├── AI_RULES.md
-├── appsettings.json
+├── OpenWebApi.csproj              # Web API 项目（位于仓库根目录）
 ├── Program.cs
-└── OpenWebApi.CodeGenerator/   # WinForms 代码生成器
+├── Controllers/
+├── Common/
+├── Data/
+├── Dtos/
+├── Models/
+└── OpenWebApi.CodeGenerator/      # 独立 WinForms 代码生成器
     ├── Database/
     ├── Generator/
     ├── MainForm.cs
@@ -51,7 +38,7 @@ OpenWebApi.sln
 
 ## 运行前准备
 
-1. 安装 .NET 10 SDK，并使用 Visual Studio 2026 打开 `OpenWebApi.csproj`。
+1. 安装 .NET 10 SDK，并使用 Visual Studio 2026 打开根目录的 `OpenWebApi.sln`。
 2. 确保本机 SQL Server 服务已启动，并启用 Windows 身份验证。
 3. 根据本机环境修改 `appsettings.json` 中的 `ConnectionStrings:DefaultConnection`。
 
@@ -63,7 +50,7 @@ Server=localhost;Database=OpenWebApiDb;Trusted_Connection=True;TrustServerCertif
 
 如果使用 SQL Server Express，可改为 `Server=localhost\\SQLEXPRESS;...`；如果使用 LocalDB，可改为 `Server=(localdb)\\MSSQLLocalDB;...`。
 
-4. 按 F5 启动。开发环境首次启动时会通过 EF Core `EnsureCreated()` 自动创建数据库和 Products 表。
+4. 运行 WebAPI 时，将 `OpenWebApi` 设为启动项目后按 F5。开发环境首次启动时会通过 EF Core `EnsureCreated()` 自动创建数据库和 Products 表。
 5. OpenAPI 文档地址：`https://localhost:7101/openapi/v1.json`（实际端口以启动输出为准）。
 
 ## WinForms 数据库代码生成器
