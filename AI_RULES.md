@@ -4,7 +4,8 @@
 
 ## 技术栈
 - .NET 10 / ASP.NET Core Web API
-- EF Core 10 + SQL Server
+- EF Core 9（运行于 .NET 10）
+- SQL Server、MySQL（Pomelo Provider）
 - C# nullable reference types 与 implicit usings
 - Controller + DTO + DbContext 分层
 
@@ -17,12 +18,15 @@
 - 使用异步 EF Core API。
 
 ## 数据库约定
+- 本项目采用 Database First：数据库和表由开发者先创建，WinForms 代码生成器负责从 SQL Server / MySQL 读取表结构并生成 Entity、DTO、Controller。
+- `Database:Provider` 配置决定 EF Core Provider，当前支持 `SqlServer` 和 `MySql`；不能只改连接字符串而不切换 Provider。
+- 所有 EF Core Provider 必须使用相同主版本（当前 EF Core 9）。
 - Entity 放在 Models，传输对象放在 Dtos。
 - DbContext 放在 Data；`AppDbContext` 会自动扫描 `OpenWebApi.Models` 命名空间中的实体类，无需为每个实体单独添加 `DbSet`。
 - 只读查询默认使用 `AsNoTracking()`。
 - 禁止拼接 SQL 字符串；需要原生 SQL 时使用参数化查询。
 - 新增/修改字段时同步考虑验证、数据库长度/精度和 API DTO。
-- 开发脚手架使用 `EnsureCreated()` 自动建库；进入正式环境前改用 EF Core Migrations，不要混用两套初始化方式。
+- WebAPI 启动时不自动创建或修改数据库结构，不使用 `EnsureCreated()`。
 
 ## 代码约定
 - Controller 只处理 HTTP 输入输出和简单编排。
