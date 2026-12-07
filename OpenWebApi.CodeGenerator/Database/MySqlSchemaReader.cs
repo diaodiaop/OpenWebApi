@@ -76,6 +76,7 @@ ORDER BY TABLE_NAME, ORDINAL_POSITION;";
 
             table.Columns.Add(new DatabaseColumn
             {
+                DatabaseType = "MySql",
                 Name = columnName,
                 SqlType = dataType,
                 MaxLength = Convert.ToInt32(reader.GetValue(4)),
@@ -83,7 +84,7 @@ ORDER BY TABLE_NAME, ORDINAL_POSITION;";
                 Scale = Convert.ToByte(reader.GetValue(6)),
                 IsNullable = reader.GetString(7).Equals("YES", StringComparison.OrdinalIgnoreCase),
                 IsIdentity = reader.GetString(8).Contains("auto_increment", StringComparison.OrdinalIgnoreCase),
-                IsComputed = !string.IsNullOrWhiteSpace(reader.GetString(9)),
+                IsComputed = !string.IsNullOrWhiteSpace(Convert.ToString(reader.GetValue(9))),
                 IsPrimaryKey = isPrimaryKey,
                 PrimaryKeyOrdinal = ordinal
             });
