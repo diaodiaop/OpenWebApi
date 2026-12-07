@@ -231,7 +231,7 @@ public sealed class CSharpCodeGenerator
         var upperNext = true;
         foreach (var ch in value)
         {
-            if (!char.IsLetterOrDigit(ch) && ch != '_')
+            if (!char.IsLetterOrDigit(ch))
             {
                 upperNext = true;
                 continue;
