@@ -2,6 +2,7 @@ namespace OpenWebApi.CodeGenerator.Database;
 
 public sealed class DatabaseTable
 {
+    public string DatabaseType { get; set; } = "SqlServer";
     public string Schema { get; set; } = "dbo";
     public string Name { get; set; } = string.Empty;
     public List<DatabaseColumn> Columns { get; set; } = new();
