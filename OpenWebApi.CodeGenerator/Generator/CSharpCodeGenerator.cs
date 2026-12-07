@@ -54,13 +54,17 @@ public sealed class CSharpCodeGenerator
             if (!column.IsNullable && IsStringType(column.SqlType)) sb.AppendLine("    [Required]");
             var length = GetStringLength(column);
             if (length.HasValue) sb.AppendLine($"    [StringLength({length.Value})]");
-            if (column.Name != property.TrimStart('@')) sb.AppendLine($"    [Column({Literal(column.Name)})]");
+            var columnArguments = new List<string>();
+            if (column.Name != property.TrimStart('@')) columnArguments.Add(Literal(column.Name));
             if (IsDecimalType(column.SqlType))
-                sb.AppendLine($"    [Column(TypeName = {Literal($"{column.SqlType}({column.Precision},{column.Scale})")})]");
+                columnArguments.Add($"TypeName = {Literal($"{column.SqlType}({column.Precision},{column.Scale})")}");
+            if (columnArguments.Count > 0)
+                sb.AppendLine($"    [Column({string.Join(", ", columnArguments)})]");
 
             var type = GetCSharpType(column);
-            var initializer = type == "string" ? " = string.Empty;" : string.Empty;
-            sb.AppendLine($"    public {type}{(column.IsNullable && IsValueType(column.SqlType) ? "?" : column.IsNullable && type == "string" ? "?" : string.Empty)} {property} {{ get; set; }}{initializer}");
+            var nullableSuffix = column.IsNullable ? "?" : string.Empty;
+            var initializer = type == "string" && !column.IsNullable ? " = string.Empty;" : string.Empty;
+            sb.AppendLine($"    public {type}{nullableSuffix} {property} {{ get; set; }}{initializer}");
             sb.AppendLine();
         }
 
