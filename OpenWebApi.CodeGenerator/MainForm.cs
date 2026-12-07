@@ -43,7 +43,7 @@ public sealed class MainForm : Form
         _provider.SelectedIndex = 0;
         _provider.SelectedIndexChanged += (_, _) => UpdateConnectionHint();
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 6 };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 2, RowCount = 7 };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
@@ -52,6 +52,7 @@ public sealed class MainForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         Controls.Add(root);
 
         root.Controls.Add(new Label { Text = "数据库类型", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
@@ -80,10 +81,11 @@ public sealed class MainForm : Form
         outputPanel.Controls.Add(_browse, 1, 0);
         root.Controls.Add(outputPanel, 1, 5);
 
-        var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(12, 0, 0, 0) };
+        var bottom = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
         bottom.Controls.Add(_generate);
         bottom.Controls.Add(_status);
-        Controls.Add(bottom);
+        root.Controls.Add(bottom, 0, 6);
+        root.SetColumnSpan(bottom, 2);
 
         _loadDatabases.Click += async (_, _) => await LoadDatabasesAsync();
         _loadTables.Click += async (_, _) => await LoadTablesAsync();
