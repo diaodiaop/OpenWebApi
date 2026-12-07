@@ -15,6 +15,15 @@ public sealed class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        // Automatically register all entity classes in OpenWebApi.Models.
+        // Newly generated Model files can therefore be used without adding DbSet properties manually.
+        var modelNamespace = typeof(Product).Namespace;
+        var entityTypes = typeof(AppDbContext).Assembly.GetTypes()
+            .Where(type => type.IsClass && !type.IsAbstract && type.Namespace == modelNamespace);
+
+        foreach (var entityType in entityTypes)
+            modelBuilder.Entity(entityType);
+
         modelBuilder.Entity<Product>(entity =>
         {
             entity.ToTable("Products");
