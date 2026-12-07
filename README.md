@@ -52,7 +52,25 @@
 - Swagger UI：`https://localhost:7101/swagger` 或 `http://localhost:5101/swagger`
 - OpenAPI JSON：`https://localhost:7101/swagger/v1/swagger.json` 或 `http://localhost:5101/swagger/v1/swagger.json`
 
-Swagger UI 仅在 `Development` 环境启用，生产环境默认不暴露交互式 API 文档。
+### Swagger 环境配置
+
+Swagger UI 在 `Development` 环境下默认启用。其他环境默认关闭，避免生产环境意外暴露接口结构。
+
+如需在生产或测试环境启用，修改 `appsettings.json`：
+
+```json
+{
+  "Swagger": {
+    "Enabled": true
+  }
+}
+```
+
+设置为 `false` 即可关闭。环境变量也可以覆盖该配置，例如：
+
+```text
+Swagger__Enabled=true
+```
 
 ## WinForms 数据库代码生成器
 
