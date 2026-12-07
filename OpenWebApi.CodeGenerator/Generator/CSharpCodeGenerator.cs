@@ -7,7 +7,9 @@ public sealed class CSharpCodeGenerator
 {
     public void Generate(DatabaseTable table, string outputDirectory)
     {
-        var entityName = table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)\n            ? ToIdentifier(table.Name)\n            : ToIdentifier(table.Schema + "_" + table.Name);
+        var entityName = table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)
+            ? ToIdentifier(table.Name)
+            : ToIdentifier(table.Schema + "_" + table.Name);
         var columns = table.Columns;
         var keys = columns.Where(x => x.IsPrimaryKey).OrderBy(x => x.PrimaryKeyOrdinal).ToList();
 
@@ -63,7 +65,9 @@ public sealed class CSharpCodeGenerator
 
             var type = GetCSharpType(column);
             var nullableSuffix = column.IsNullable ? "?" : string.Empty;
-            var initializer = !column.IsNullable && type == "string" ? " = string.Empty;"\n                : !column.IsNullable && type == "byte[]" ? " = Array.Empty<byte>();"\n                : string.Empty;
+            var initializer = !column.IsNullable && type == "string" ? " = string.Empty;"
+                : !column.IsNullable && type == "byte[]" ? " = Array.Empty<byte>();"
+                : string.Empty;
             sb.AppendLine($"    public {type}{nullableSuffix} {property} {{ get; set; }}{initializer}");
             sb.AppendLine();
         }
