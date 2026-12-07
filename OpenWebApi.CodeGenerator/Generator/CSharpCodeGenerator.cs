@@ -11,6 +11,9 @@ public sealed class CSharpCodeGenerator
             ? ToIdentifier(table.Name)
             : ToIdentifier(table.Schema + "_" + table.Name);
         var columns = table.Columns;
+        var propertyNames = columns.Select(x => ToIdentifier(x.Name)).ToList();
+        if (propertyNames.Distinct(StringComparer.Ordinal).Count() != propertyNames.Count)
+            throw new InvalidOperationException($"表 {table.Schema}.{table.Name} 存在转换为 C# 属性名后重名的字段，请手动处理。");
         var keys = columns.Where(x => x.IsPrimaryKey).OrderBy(x => x.PrimaryKeyOrdinal).ToList();
 
         if (keys.Count != 1)
@@ -143,7 +146,7 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("    {");
         sb.AppendLine($"        var query = _db.Set<{entityName}>().AsNoTracking().AsQueryable();");
         if (searchable != null)
-            sb.AppendLine($"        if (!string.IsNullOrWhiteSpace(request.Keyword)) query = query.Where(x => x.{ToIdentifier(searchable.Name)}.Contains(request.Keyword));");
+            sb.AppendLine($"        if (!string.IsNullOrWhiteSpace(request.Keyword)) query = query.Where(x => x.{ToIdentifier(searchable.Name)} != null && x.{ToIdentifier(searchable.Name)}.Contains(request.Keyword));");
         sb.AppendLine("        var total = await query.CountAsync();");
         sb.AppendLine("        var items = await query.Skip((request.PageIndex - 1) * request.PageSize).Take(request.PageSize).ToListAsync();");
         sb.AppendLine($"        return ApiResponse<PageData<{entityName}>>.Ok(new PageData<{entityName}> {{ Items = items, Total = total, PageIndex = request.PageIndex, PageSize = request.PageSize }});");
@@ -224,10 +227,24 @@ public sealed class CSharpCodeGenerator
 
     private static string ToIdentifier(string value)
     {
-        var parts = value.Split(new[] { '_', '-', ' ', '.' }, StringSplitOptions.RemoveEmptyEntries);
-        var name = string.Concat(parts.Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));
-        if (name.Length == 0) name = "Generated";
-        if (char.IsDigit(name[0])) name = "_" + name;
+        var builder = new StringBuilder();
+        var upperNext = true;
+        foreach (var ch in value)
+        {
+            if (!char.IsLetterOrDigit(ch) && ch != '_')
+            {
+                upperNext = true;
+                continue;
+            }
+
+            if (builder.Length == 0 && char.IsDigit(ch))
+                builder.Append('_');
+
+            builder.Append(upperNext ? char.ToUpperInvariant(ch) : ch);
+            upperNext = false;
+        }
+
+        var name = builder.Length == 0 ? "Generated" : builder.ToString();
         var keywords = new HashSet<string>(StringComparer.Ordinal)
         {
             "class", "namespace", "public", "private", "string", "int", "long", "object", "event", "base", "this", "new", "return", "operator", "params", "ref", "out", "in", "is", "as", "default", "void"
