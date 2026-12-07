@@ -18,7 +18,7 @@
 
 ## 数据库约定
 - Entity 放在 Models，传输对象放在 Dtos。
-- DbContext 放在 Data。
+- DbContext 放在 Data；`AppDbContext` 会自动扫描 `OpenWebApi.Models` 命名空间中的实体类，无需为每个实体单独添加 `DbSet`。
 - 只读查询默认使用 `AsNoTracking()`。
 - 禁止拼接 SQL 字符串；需要原生 SQL 时使用参数化查询。
 - 新增/修改字段时同步考虑验证、数据库长度/精度和 API DTO。
