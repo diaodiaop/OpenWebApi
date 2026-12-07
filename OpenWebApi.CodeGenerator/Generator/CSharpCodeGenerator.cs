@@ -7,7 +7,8 @@ public sealed class CSharpCodeGenerator
 {
     public void Generate(DatabaseTable table, string outputDirectory)
     {
-        var entityName = table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)
+        var entityName = table.DatabaseType.Equals("MySql", StringComparison.OrdinalIgnoreCase) ||
+            table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)
             ? ToIdentifier(table.Name)
             : ToIdentifier(table.Schema + "_" + table.Name);
         var columns = table.Columns;
@@ -26,7 +27,7 @@ public sealed class CSharpCodeGenerator
         var writable = columns.Where(x => !x.IsIdentity && !x.IsComputed && !IsRowVersion(x)).ToList();
         var updateColumns = writable.Where(x => !x.IsPrimaryKey).ToList();
         var createColumns = writable.Where(x => !x.IsPrimaryKey || !x.IsIdentity).ToList();
-        var searchable = columns.FirstOrDefault(x => IsStringType(x.SqlType));
+        var searchable = columns.FirstOrDefault(x => IsStringType(x));
 
         var model = BuildModel(table, entityName);
         var dto = BuildDtos(entityName, createColumns, updateColumns, key, searchable != null);
@@ -59,7 +60,7 @@ public sealed class CSharpCodeGenerator
             if (column.IsIdentity) sb.AppendLine("    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]");
             else if (column.IsComputed) sb.AppendLine("    [DatabaseGenerated(DatabaseGeneratedOption.Computed)]");
             if (IsRowVersion(column)) sb.AppendLine("    [Timestamp]");
-            if (!column.IsNullable && IsStringType(column.SqlType)) sb.AppendLine("    [Required]");
+            if (!column.IsNullable && IsStringType(column)) sb.AppendLine("    [Required]");
             var length = GetStringLength(column);
             if (length.HasValue) sb.AppendLine($"    [StringLength({length.Value})]");
             var columnArguments = new List<string>();
@@ -205,7 +206,9 @@ public sealed class CSharpCodeGenerator
         {
             "bigint" => "long", "int" or "integer" or "mediumint" => "int", "smallint" => "short", "tinyint" => "byte",
             "bit" or "bool" or "boolean" => "bool", "decimal" or "numeric" or "money" or "smallmoney" => "decimal",
-            "float" => "double", "real" => "float", "date" or "datetime" or "datetime2" or "smalldatetime" or "timestamp" => "DateTime",
+            "float" => "double", "real" => "float", "date" or "datetime" or "datetime2" or "smalldatetime" => "DateTime",
+            "timestamp" when c.DatabaseType.Equals("MySql", StringComparison.OrdinalIgnoreCase) => "DateTime",
+            "timestamp" => "byte[]",
             "datetimeoffset" => "DateTimeOffset", "time" => "TimeSpan", "uniqueidentifier" => "Guid",
             "binary" or "varbinary" or "image" or "blob" or "tinyblob" or "mediumblob" or "longblob" or "rowversion" => "byte[]",
             "char" or "nchar" or "varchar" or "nvarchar" or "text" or "tinytext" or "mediumtext" or "longtext" or "ntext" or "xml" or "enum" or "set" or "json" => "string",
@@ -213,17 +216,20 @@ public sealed class CSharpCodeGenerator
         };
     }
 
-    private static bool IsValueType(string sqlType) => GetCSharpType(new DatabaseColumn { SqlType = sqlType }) is
+    private static bool IsValueType(DatabaseColumn column) => GetCSharpType(column) is
         "long" or "int" or "short" or "byte" or "bool" or "decimal" or "double" or "float" or "DateTime" or "DateTimeOffset" or "TimeSpan" or "Guid";
 
-    private static bool IsStringType(string sqlType) => GetCSharpType(new DatabaseColumn { SqlType = sqlType }) == "string";
+    private static bool IsStringType(DatabaseColumn column) => GetCSharpType(column) == "string";
     private static bool IsDecimalType(string sqlType) => sqlType.Equals("decimal", StringComparison.OrdinalIgnoreCase) || sqlType.Equals("numeric", StringComparison.OrdinalIgnoreCase);
-    private static bool IsRowVersion(DatabaseColumn c) => c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase);
-    private static bool IsUnsupportedKey(DatabaseColumn c) => c.IsNullable || (!IsValueType(c.SqlType) && !IsStringType(c.SqlType));
+    private static bool IsRowVersion(DatabaseColumn c) =>
+        c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase) ||
+        (c.DatabaseType.Equals("SqlServer", StringComparison.OrdinalIgnoreCase) &&
+         c.SqlType.Equals("timestamp", StringComparison.OrdinalIgnoreCase));
+    private static bool IsUnsupportedKey(DatabaseColumn c) => c.IsNullable || (!IsValueType(c) && !IsStringType(c));
 
     private static int? GetStringLength(DatabaseColumn c)
     {
-        if (!IsStringType(c.SqlType) || c.MaxLength < 0) return null;
+        if (!IsStringType(c) || c.MaxLength < 0) return null;
         if (c.MaxLength == 0) return null;
         return c.SqlType.StartsWith("n", StringComparison.OrdinalIgnoreCase) ? c.MaxLength / 2 : c.MaxLength;
     }
