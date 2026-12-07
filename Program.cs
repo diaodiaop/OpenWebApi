@@ -6,11 +6,25 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+var provider = builder.Configuration["Database:Provider"] ?? "SqlServer";
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is not configured.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+{
+    if (provider.Equals("SqlServer", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseSqlServer(connectionString);
+    }
+    else if (provider.Equals("MySql", StringComparison.OrdinalIgnoreCase))
+    {
+        options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+    }
+    else
+    {
+        throw new InvalidOperationException($"Unsupported database provider: {provider}. Supported: SqlServer, MySql.");
+    }
+});
 
 builder.Services.AddCors(options =>
 {
@@ -31,12 +45,7 @@ app.UseHttpsRedirection();
 app.UseCors("Frontend");
 app.MapControllers();
 
-// Convenience for the starter project: create the database and tables on first run.
-// For production, replace EnsureCreated with EF Core migrations.
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
-}
+// Database First: the database and tables must already exist.
+// The application does not create or modify database schema at startup.
 
 app.Run();
