@@ -2,6 +2,13 @@
 
 面向 AI 辅助开发的 ASP.NET Core Web API 脚手架。
 
+## 解决方案项目
+
+当前解决方案包含两个独立项目：
+
+- `OpenWebApi`：ASP.NET Core Web API，负责实际接口运行。
+- `OpenWebApi.CodeGenerator`：Windows Forms 数据库代码生成器，只在开发机运行，不参与 WebAPI 发布。
+
 ## 技术栈
 
 - Visual Studio 2026
@@ -49,6 +56,34 @@ Server=localhost;Database=OpenWebApiDb;Trusted_Connection=True;TrustServerCertif
 
 4. 按 F5 启动。开发环境首次启动时会通过 EF Core `EnsureCreated()` 自动创建数据库和 Products 表。
 5. OpenAPI 文档地址：`https://localhost:7101/openapi/v1.json`（实际端口以启动输出为准）。
+
+## WinForms 数据库代码生成器
+
+使用 Visual Studio 2026 打开根目录的 `OpenWebApi.sln`。
+
+1. 右键解决方案中的 `OpenWebApi.CodeGenerator`，选择“设为启动项目”。
+2. 按 F5 启动 WinForms 生成器。
+3. 输入 SQL Server 连接字符串，点击“读取数据库”。
+4. 选择数据库，点击“读取数据表”，勾选需要生成的表。
+5. 选择输出目录，点击“生成代码”。
+
+默认输出到“我的文档/OpenWebApiGenerated”，目录结构如下：
+
+```text
+OpenWebApiGenerated/
+├── Models/
+│   └── Xxx.cs
+├── Dtos/
+│   └── XxxDtos.cs
+└── Controllers/
+    └── XxxController.cs
+```
+
+生成代码使用 `OpenWebApi.Models`、`OpenWebApi.Dtos`、`OpenWebApi.Controllers` 命名空间，并复用 WebAPI 中的 `AppDbContext`、`ApiResponse<T>` 和 `PageData<T>`。Controller 通过 `_db.Set<TEntity>()` 访问实体，因此新增表时不需要额外修改 `AppDbContext`。
+
+目前生成器支持 SQL Server 常见字段类型、单列主键、Identity、自增字段、可空字段、字符串长度、decimal 精度、计算列和 rowversion。没有主键或复合主键的表会跳过并显示原因。生成后将三个目录中的文件手动复制到 WebAPI 对应目录，再编译项目。
+
+注意：生成器是开发辅助工具，生成代码后仍应检查字段映射、业务校验、权限和删除策略；当前不自动生成外键导航属性，也不自动覆盖 WebAPI 项目文件。
 
 ## Product CRUD 接口
 
