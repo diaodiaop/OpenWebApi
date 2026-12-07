@@ -7,7 +7,7 @@ public sealed class CSharpCodeGenerator
 {
     public void Generate(DatabaseTable table, string outputDirectory)
     {
-        var entityName = ToIdentifier(table.Name);
+        var entityName = table.Schema.Equals("dbo", StringComparison.OrdinalIgnoreCase)\n            ? ToIdentifier(table.Name)\n            : ToIdentifier(table.Schema + "_" + table.Name);
         var columns = table.Columns;
         var keys = columns.Where(x => x.IsPrimaryKey).OrderBy(x => x.PrimaryKeyOrdinal).ToList();
 
@@ -63,7 +63,7 @@ public sealed class CSharpCodeGenerator
 
             var type = GetCSharpType(column);
             var nullableSuffix = column.IsNullable ? "?" : string.Empty;
-            var initializer = type == "string" && !column.IsNullable ? " = string.Empty;" : string.Empty;
+            var initializer = !column.IsNullable && type == "string" ? " = string.Empty;"\n                : !column.IsNullable && type == "byte[]" ? " = Array.Empty<byte>();"\n                : string.Empty;
             sb.AppendLine($"    public {type}{nullableSuffix} {property} {{ get; set; }}{initializer}");
             sb.AppendLine();
         }
@@ -206,7 +206,7 @@ public sealed class CSharpCodeGenerator
     private static bool IsStringType(string sqlType) => GetCSharpType(new DatabaseColumn { SqlType = sqlType }) == "string";
     private static bool IsDecimalType(string sqlType) => sqlType.Equals("decimal", StringComparison.OrdinalIgnoreCase) || sqlType.Equals("numeric", StringComparison.OrdinalIgnoreCase);
     private static bool IsRowVersion(DatabaseColumn c) => c.SqlType.Equals("timestamp", StringComparison.OrdinalIgnoreCase) || c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase);
-    private static bool IsUnsupportedKey(DatabaseColumn c) => c.IsNullable || c.SqlType.Equals("timestamp", StringComparison.OrdinalIgnoreCase) || c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase) || c.SqlType.Equals("image", StringComparison.OrdinalIgnoreCase);
+    private static bool IsUnsupportedKey(DatabaseColumn c) => c.IsNullable || (!IsValueType(c.SqlType) && !IsStringType(c.SqlType));
 
     private static int? GetStringLength(DatabaseColumn c)
     {
