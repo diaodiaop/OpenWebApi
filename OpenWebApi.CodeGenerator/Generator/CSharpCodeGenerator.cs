@@ -109,7 +109,9 @@ public sealed class CSharpCodeGenerator
             if (length.HasValue) sb.AppendLine($"    [StringLength({length.Value})]");
             var type = GetCSharpType(column);
             var nullable = column.IsNullable ? "?" : string.Empty;
-            var initializer = type == "string" && !column.IsNullable ? " = string.Empty;" : string.Empty;
+            var initializer = !column.IsNullable && type == "string" ? " = string.Empty;"
+                : !column.IsNullable && type == "byte[]" ? " = Array.Empty<byte>();"
+                : string.Empty;
             sb.AppendLine($"    public {type}{nullable} {name} {{ get; set; }}{initializer}");
         }
         sb.AppendLine("}");
@@ -123,6 +125,7 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("using Microsoft.AspNetCore.Mvc;");
         sb.AppendLine("using Microsoft.EntityFrameworkCore;");
         sb.AppendLine("using OpenWebApi.Common;");
+        sb.AppendLine("using OpenWebApi.Data;");
         sb.AppendLine("using OpenWebApi.Dtos;");
         sb.AppendLine("using OpenWebApi.Models;");
         sb.AppendLine();
