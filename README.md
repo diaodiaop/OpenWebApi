@@ -21,9 +21,14 @@
 ## 项目结构
 
 ```text
-OpenWebApi/
-├── Controllers/
-│   └── ProductController.cs
+OpenWebApi.sln
+├── OpenWebApi/                  # Web API
+│   ├── Controllers/
+│   │   └── ProductController.cs
+│   ├── Models/
+│   ├── Dtos/
+│   ├── Data/
+│   └── ...
 ├── Common/
 │   └── ApiResponse.cs
 ├── Data/
@@ -37,7 +42,11 @@ OpenWebApi/
 ├── AI_RULES.md
 ├── appsettings.json
 ├── Program.cs
-└── OpenWebApi.csproj
+└── OpenWebApi.CodeGenerator/   # WinForms 代码生成器
+    ├── Database/
+    ├── Generator/
+    ├── MainForm.cs
+    └── OpenWebApi.CodeGenerator.csproj
 ```
 
 ## 运行前准备
