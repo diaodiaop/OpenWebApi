@@ -10,6 +10,7 @@ public sealed class DatabaseTable
 
 public sealed class DatabaseColumn
 {
+    public string DatabaseType { get; set; } = "SqlServer";
     public string Name { get; set; } = string.Empty;
     public string SqlType { get; set; } = string.Empty;
     public int MaxLength { get; set; }
