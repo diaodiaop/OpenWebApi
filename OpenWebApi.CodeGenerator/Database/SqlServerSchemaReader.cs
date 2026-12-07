@@ -36,7 +36,7 @@ SELECT
     s.name AS SchemaName,
     t.name AS TableName,
     c.name AS ColumnName,
-    ty.name AS SqlType,
+    TYPE_NAME(c.system_type_id) AS SqlType,
     c.max_length AS MaxLength,
     c.precision AS [Precision],
     c.scale AS Scale,
@@ -48,7 +48,6 @@ SELECT
 FROM sys.tables t
 INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
 INNER JOIN sys.columns c ON c.object_id = t.object_id
-INNER JOIN sys.types ty ON ty.user_type_id = c.user_type_id
 LEFT JOIN
 (
     SELECT ic.object_id, ic.column_id, ic.key_ordinal
