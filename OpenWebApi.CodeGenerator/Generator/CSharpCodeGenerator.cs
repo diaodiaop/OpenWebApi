@@ -45,7 +45,10 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine();
         sb.AppendLine("namespace OpenWebApi.Models;");
         sb.AppendLine();
-        sb.AppendLine($"[Table({Literal(table.Name)}, Schema = {Literal(table.Schema)})]");
+        if (table.DatabaseType.Equals("MySql", StringComparison.OrdinalIgnoreCase))
+            sb.AppendLine($"[Table({Literal(table.Name)})]");
+        else
+            sb.AppendLine($"[Table({Literal(table.Name)}, Schema = {Literal(table.Schema)})]");
         sb.AppendLine($"public sealed class {entityName}");
         sb.AppendLine("{");
 
@@ -200,12 +203,12 @@ public sealed class CSharpCodeGenerator
     {
         return c.SqlType.ToLowerInvariant() switch
         {
-            "bigint" => "long", "int" => "int", "smallint" => "short", "tinyint" => "byte",
-            "bit" => "bool", "decimal" or "numeric" or "money" or "smallmoney" => "decimal",
-            "float" => "double", "real" => "float", "date" or "datetime" or "datetime2" or "smalldatetime" => "DateTime",
+            "bigint" => "long", "int" or "integer" or "mediumint" => "int", "smallint" => "short", "tinyint" => "byte",
+            "bit" or "bool" or "boolean" => "bool", "decimal" or "numeric" or "money" or "smallmoney" => "decimal",
+            "float" => "double", "real" => "float", "date" or "datetime" or "datetime2" or "smalldatetime" or "timestamp" => "DateTime",
             "datetimeoffset" => "DateTimeOffset", "time" => "TimeSpan", "uniqueidentifier" => "Guid",
-            "binary" or "varbinary" or "image" or "timestamp" or "rowversion" => "byte[]",
-            "char" or "nchar" or "varchar" or "nvarchar" or "text" or "ntext" or "xml" => "string",
+            "binary" or "varbinary" or "image" or "blob" or "tinyblob" or "mediumblob" or "longblob" or "rowversion" => "byte[]",
+            "char" or "nchar" or "varchar" or "nvarchar" or "text" or "tinytext" or "mediumtext" or "longtext" or "ntext" or "xml" or "enum" or "set" or "json" => "string",
             _ => "string"
         };
     }
@@ -215,7 +218,7 @@ public sealed class CSharpCodeGenerator
 
     private static bool IsStringType(string sqlType) => GetCSharpType(new DatabaseColumn { SqlType = sqlType }) == "string";
     private static bool IsDecimalType(string sqlType) => sqlType.Equals("decimal", StringComparison.OrdinalIgnoreCase) || sqlType.Equals("numeric", StringComparison.OrdinalIgnoreCase);
-    private static bool IsRowVersion(DatabaseColumn c) => c.SqlType.Equals("timestamp", StringComparison.OrdinalIgnoreCase) || c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase);
+    private static bool IsRowVersion(DatabaseColumn c) => c.SqlType.Equals("rowversion", StringComparison.OrdinalIgnoreCase);
     private static bool IsUnsupportedKey(DatabaseColumn c) => c.IsNullable || (!IsValueType(c.SqlType) && !IsStringType(c.SqlType));
 
     private static int? GetStringLength(DatabaseColumn c)
