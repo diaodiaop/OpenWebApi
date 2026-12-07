@@ -13,7 +13,7 @@
 - ASP.NET Core Web API（Controller）
 - EF Core 9（运行于 .NET 10）
 - SQL Server、MySQL
-- OpenAPI
+- OpenAPI / Swagger UI（Swashbuckle）
 
 > MySQL 使用 Pomelo EF Core Provider。Pomelo 9 对应 EF Core 9，可用于 .NET 10 目标项目；EF Core Provider 的主版本需保持一致。参见 [Pomelo 官方兼容说明](https://github.com/PomeloFoundation/Pomelo.EntityFrameworkCore.MySql#compatibility)。
 
@@ -47,7 +47,12 @@
 
 **本项目采用 Database First**：数据库和表先创建好，再使用代码生成器生成 Model、DTO、Controller。WebAPI 启动时不会自动创建或修改数据库结构。请确认数据库和目标表已经存在。
 
-将 `OpenWebApi` 设为启动项目后按 F5。OpenAPI 地址以启动输出为准。
+将 `OpenWebApi` 设为启动项目后按 F5，默认打开 Swagger UI。
+
+- Swagger UI：`https://localhost:7101/swagger` 或 `http://localhost:5101/swagger`
+- OpenAPI JSON：`https://localhost:7101/swagger/v1/swagger.json` 或 `http://localhost:5101/swagger/v1/swagger.json`
+
+Swagger UI 仅在 `Development` 环境启用，生产环境默认不暴露交互式 API 文档。
 
 ## WinForms 数据库代码生成器
 
