@@ -90,7 +90,7 @@ ORDER BY s.name, t.name, c.column_id;";
                 IsIdentity = reader.GetBoolean(8),
                 IsComputed = reader.GetBoolean(9),
                 IsPrimaryKey = reader.GetInt32(10) == 1,
-                PrimaryKeyOrdinal = reader.GetInt32(11)
+                PrimaryKeyOrdinal = Convert.ToInt32(reader.GetValue(11))
             });
         }
 
