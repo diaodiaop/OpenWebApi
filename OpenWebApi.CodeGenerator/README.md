@@ -43,7 +43,7 @@
 - `GetList` 使用 POST JSON 请求体，参数为 `{Entity}ListRequest`。
 - `GetById` 使用 GET；Create、Update、Delete 使用 POST。
 - 查询使用 EF Core 异步 API 和 `AsNoTracking()`。
-- GetList 通过 `ApplyFilters`、`ApplyOrders` 应用通用查询条件，再执行 Count、Skip、Take。
+- GetList 直接调用 `QueryHelper.QueryAsync<T>()`。过滤、排序、Count、Skip、Take 和统一分页返回均由 Common 封装。Controller 只负责传入已经附加业务条件的 IQueryable。
 
 ## 4. 通用查询 JSON
 
