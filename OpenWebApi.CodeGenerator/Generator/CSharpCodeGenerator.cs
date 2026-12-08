@@ -30,8 +30,8 @@ public sealed class CSharpCodeGenerator
         var searchable = columns.FirstOrDefault(x => IsStringType(x));
 
         var model = BuildModel(table, entityName);
-        var dto = BuildDtos(entityName, createColumns, updateColumns, key, searchable != null);
-        var controller = BuildController(table, entityName, key, createColumns, updateColumns, searchable);
+        var dto = BuildDtos(entityName, createColumns, updateColumns, key);
+        var controller = BuildController(entityName, key, createColumns, updateColumns);
 
         Write(Path.Combine(outputDirectory, "Models", entityName + ".cs"), model);
         Write(Path.Combine(outputDirectory, "Dtos", entityName + "Dtos.cs"), dto);
@@ -84,7 +84,7 @@ public sealed class CSharpCodeGenerator
     }
 
     private static string BuildDtos(string entityName, List<DatabaseColumn> createColumns,
-        List<DatabaseColumn> updateColumns, DatabaseColumn key, bool hasKeyword)
+        List<DatabaseColumn> updateColumns, DatabaseColumn key)
     {
         var sb = new StringBuilder();
         sb.AppendLine("using System.ComponentModel.DataAnnotations;");
@@ -121,8 +121,8 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine();
     }
 
-    private static string BuildController(DatabaseTable table, string entityName, DatabaseColumn key,
-        List<DatabaseColumn> createColumns, List<DatabaseColumn> updateColumns, DatabaseColumn? searchable)
+    private static string BuildController(string entityName, DatabaseColumn key,
+        List<DatabaseColumn> createColumns, List<DatabaseColumn> updateColumns)
     {
         var sb = new StringBuilder();
         sb.AppendLine("using Microsoft.AspNetCore.Mvc;");
@@ -144,14 +144,9 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("    #region 查询接口");
         sb.AppendLine();
         sb.AppendLine("    [HttpPost]");
-        sb.AppendLine($"    public async Task<ApiResponse<PageData<{entityName}>>> GetList([FromBody] {entityName}ListRequest request)");
+        sb.AppendLine($"    public Task<ApiResponse<PageData<{entityName}>>> GetList([FromBody] {entityName}ListRequest request)");
         sb.AppendLine("    {");
-        sb.AppendLine($"        var query = _db.Set<{entityName}>().AsNoTracking().ApplyFilters(request.Filters).ApplyOrders(request.Orders);");
-        sb.AppendLine("        var total = await query.CountAsync();");
-        sb.AppendLine("        var page = Math.Max(1, request.Page);");
-        sb.AppendLine("        var size = Math.Clamp(request.Size, 1, 200);");
-        sb.AppendLine("        var items = await query.Skip((page - 1) * size).Take(size).ToListAsync();");
-        sb.AppendLine($"        return ApiResponse<PageData<{entityName}>>.Ok(new PageData<{entityName}> {{ Items = items, Total = total, PageIndex = page, PageSize = size }});");
+        sb.AppendLine($"        return QueryHelper.QueryAsync(_db.Set<{entityName}>().AsNoTracking(), request);");
         sb.AppendLine("    }");
         sb.AppendLine();
         sb.AppendLine("    [HttpGet]");
