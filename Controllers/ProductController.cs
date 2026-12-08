@@ -22,24 +22,9 @@ public sealed class ProductController : ControllerBase
 
     /// <summary>动态条件分页查询商品。</summary>
     [HttpPost]
-    public async Task<ApiResponse<PageData<Product>>> GetList([FromBody] ProductListRequest request)
+    public Task<ApiResponse<PageData<Product>>> GetList([FromBody] ProductListRequest request)
     {
-        var query = _db.Products.AsNoTracking()
-            .ApplyFilters(request.Filters)
-            .ApplyOrders(request.Orders);
-
-        var total = await query.CountAsync();
-        var page = Math.Max(1, request.Page);
-        var size = Math.Clamp(request.Size, 1, 200);
-        var items = await query.Skip((page - 1) * size).Take(size).ToListAsync();
-
-        return ApiResponse<PageData<Product>>.Ok(new PageData<Product>
-        {
-            Items = items,
-            Total = total,
-            PageIndex = page,
-            PageSize = size
-        });
+        return QueryHelper.QueryAsync(_db.Products.AsNoTracking(), request);
     }
 
     [HttpGet]
