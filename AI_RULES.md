@@ -43,3 +43,9 @@
 - GetList 必须通过 `ApplyFilters`、`ApplyOrders` 执行动态查询，禁止拼接 SQL。
 - 通用过滤条件只允许实体公开属性；操作符限定为 `=`、`!=`、`>`、`>=`、`<`、`<=`、`like`、`in`。
 - 新增查询操作符时，必须同时更新查询实现、README 示例和验证规则。
+
+
+## 通用查询封装
+- 所有列表查询优先调用 `QueryHelper.QueryAsync<T>(IQueryable<T>, QueryRequest)`。
+- Controller 先追加必要的业务范围条件（例如租户、权限、软删除），再把 IQueryable 交给 QueryHelper。
+- 禁止在各 Controller 重复实现分页、Count、动态过滤和排序。
