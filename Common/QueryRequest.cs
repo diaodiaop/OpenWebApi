@@ -68,6 +68,8 @@ public static class QueryableExtensions
                 var value = filter.Value.ValueKind == JsonValueKind.Null ? null : ConvertValue(filter.Value, underlying);
                 if (value == null)
                 {
+                    if (property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) == null)
+                        throw new ArgumentException($"字段 {filter.Name} 不允许使用 null");
                     if (op != "=" && op != "!=") throw new ArgumentException($"字段 {filter.Name} 不支持对 null 使用 {op}");
                     condition = op == "="
                         ? Expression.Equal(member, Expression.Constant(null, property.PropertyType))
