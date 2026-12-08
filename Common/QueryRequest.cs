@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace OpenWebApi.Common;
 
@@ -149,5 +150,38 @@ public static class QueryableExtensions
         if (targetType == typeof(DateTimeOffset)) return DateTimeOffset.Parse(raw, CultureInfo.InvariantCulture);
         if (targetType.IsEnum) return Enum.Parse(targetType, raw, true);
         return Convert.ChangeType(raw, targetType, CultureInfo.InvariantCulture);
+    }
+}
+
+
+/// <summary>通用动态查询入口：统一处理过滤、排序、分页和总数。</summary>
+public static class QueryHelper
+{
+    public static async Task<ApiResponse<PageData<T>>> QueryAsync<T>(
+        IQueryable<T> query,
+        QueryRequest request)
+    {
+        if (request == null) throw new ArgumentNullException(nameof(request));
+
+        query = query
+            .ApplyFilters(request.Filters)
+            .ApplyOrders(request.Orders);
+
+        var total = await query.CountAsync();
+
+        var page = Math.Max(1, request.Page);
+        var size = Math.Clamp(request.Size, 1, 200);
+        var items = await query
+            .Skip((page - 1) * size)
+            .Take(size)
+            .ToListAsync();
+
+        return ApiResponse<PageData<T>>.Ok(new PageData<T>
+        {
+            Items = items,
+            Total = total,
+            PageIndex = page,
+            PageSize = size
+        });
     }
 }
