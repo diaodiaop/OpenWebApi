@@ -96,11 +96,30 @@ Swagger__Enabled=true
 
 | 方法 | 地址 | 参数 |
 |---|---|---|
-| GET | `/api/Product/GetList` | Query：keyword、pageIndex、pageSize |
+| POST | `/api/Product/GetList` | JSON：page、size、filters、orders |
 | GET | `/api/Product/GetById?id=1` | Query：id |
 | POST | `/api/Product/Create` | JSON 请求体 |
 | POST | `/api/Product/Update` | JSON 请求体 |
 | POST | `/api/Product/Delete?id=1` | Query：id |
+
+### GetList 查询示例
+
+```json
+{
+  "page": 1,
+  "size": 10,
+  "filters": [
+    { "name": "Stock", "operator": ">=", "value": 1 },
+    { "name": "Name", "operator": "like", "value": "手机" },
+    { "name": "Id", "operator": "in", "value": [1, 2, 3] }
+  ],
+  "orders": [
+    { "key": "CreatedAt", "value": "desc" }
+  ]
+}
+```
+
+支持 `=`、`!=`、`>`、`>=`、`<`、`<=`、`like`、`in`；多个 filters 按 AND 组合。排序方向使用 `asc` / `desc`。
 
 ## 注意
 
