@@ -34,3 +34,12 @@
 - 不要为了形式增加 Repository / UnitOfWork 通用封装；直接使用注入的 DbContext。
 - 不要擅自引入第二套 ORM、映射框架或不必要依赖。
 - 修改后确保项目可以通过 `dotnet build`。
+
+
+## 代码生成器规则
+- 修改 `OpenWebApi.CodeGenerator` 时，先阅读 `OpenWebApi.CodeGenerator/README.md`，并同步维护生成规则文档。
+- 生成的 Controller 必须使用 `#region 查询接口` 和 `#region 写入接口` 分组。
+- 所有生成的 GetList 必须使用 `[HttpPost]` 和 `[FromBody]`，请求 DTO 继承通用 `QueryRequest`。
+- GetList 必须通过 `ApplyFilters`、`ApplyOrders` 执行动态查询，禁止拼接 SQL。
+- 通用过滤条件只允许实体公开属性；操作符限定为 `=`、`!=`、`>`、`>=`、`<`、`<=`、`like`、`in`。
+- 新增查询操作符时，必须同时更新查询实现、README 示例和验证规则。

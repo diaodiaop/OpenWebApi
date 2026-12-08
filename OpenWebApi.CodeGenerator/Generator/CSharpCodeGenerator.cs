@@ -88,18 +88,14 @@ public sealed class CSharpCodeGenerator
     {
         var sb = new StringBuilder();
         sb.AppendLine("using System.ComponentModel.DataAnnotations;");
+        sb.AppendLine("using OpenWebApi.Common;");
         sb.AppendLine();
-        sb.AppendLine("namespace OpenWebApi.Dtos;");
+        sb.AppendLine("namespace OpenWebApi.Dtos;")
         sb.AppendLine();
         BuildRequestClass(sb, entityName + "CreateRequest", createColumns);
         BuildRequestClass(sb, entityName + "UpdateRequest", new[] { key }.Concat(updateColumns).ToList());
-        sb.AppendLine($"public sealed class {entityName}ListRequest");
+        sb.AppendLine($"public sealed class {entityName}ListRequest : QueryRequest");
         sb.AppendLine("{");
-        if (hasKeyword) sb.AppendLine("    public string? Keyword { get; set; }");
-        sb.AppendLine("    [Range(1, int.MaxValue)]");
-        sb.AppendLine("    public int PageIndex { get; set; } = 1;");
-        sb.AppendLine("    [Range(1, 200)]");
-        sb.AppendLine("    public int PageSize { get; set; } = 20;");
         sb.AppendLine("}");
         return sb.ToString();
     }
@@ -135,6 +131,7 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("using OpenWebApi.Data;");
         sb.AppendLine("using OpenWebApi.Dtos;");
         sb.AppendLine("using OpenWebApi.Models;");
+        sb.AppendLine("using OpenWebApi.Common;");
         sb.AppendLine();
         sb.AppendLine("namespace OpenWebApi.Controllers;");
         sb.AppendLine();
@@ -145,15 +142,17 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("    private readonly AppDbContext _db;");
         sb.AppendLine($"    public {entityName}Controller(AppDbContext db) => _db = db;");
         sb.AppendLine();
-        sb.AppendLine($"    [HttpGet]");
-        sb.AppendLine($"    public async Task<ApiResponse<PageData<{entityName}>>> GetList([FromQuery] {entityName}ListRequest request)");
+        sb.AppendLine("    #region 查询接口");
+        sb.AppendLine();
+        sb.AppendLine("    [HttpPost]");
+        sb.AppendLine($"    public async Task<ApiResponse<PageData<{entityName}>>> GetList([FromBody] {entityName}ListRequest request)");
         sb.AppendLine("    {");
-        sb.AppendLine($"        var query = _db.Set<{entityName}>().AsNoTracking().AsQueryable();");
-        if (searchable != null)
-            sb.AppendLine($"        if (!string.IsNullOrWhiteSpace(request.Keyword)) query = query.Where(x => x.{ToIdentifier(searchable.Name)} != null && x.{ToIdentifier(searchable.Name)}.Contains(request.Keyword));");
+        sb.AppendLine($"        var query = _db.Set<{entityName}>().AsNoTracking().ApplyFilters(request.Filters).ApplyOrders(request.Orders);");
         sb.AppendLine("        var total = await query.CountAsync();");
-        sb.AppendLine("        var items = await query.Skip((request.PageIndex - 1) * request.PageSize).Take(request.PageSize).ToListAsync();");
-        sb.AppendLine($"        return ApiResponse<PageData<{entityName}>>.Ok(new PageData<{entityName}> {{ Items = items, Total = total, PageIndex = request.PageIndex, PageSize = request.PageSize }});");
+        sb.AppendLine("        var page = Math.Max(1, request.Page);");
+        sb.AppendLine("        var size = Math.Clamp(request.Size, 1, 200);");
+        sb.AppendLine("        var items = await query.Skip((page - 1) * size).Take(size).ToListAsync();");
+        sb.AppendLine($"        return ApiResponse<PageData<{entityName}>>.Ok(new PageData<{entityName}> {{ Items = items, Total = total, PageIndex = page, PageSize = size }});");
         sb.AppendLine("    }");
         sb.AppendLine();
         sb.AppendLine("    [HttpGet]");
@@ -162,6 +161,10 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine($"        var item = await _db.Set<{entityName}>().AsNoTracking().FirstOrDefaultAsync(x => x.{ToIdentifier(key.Name)} == id);");
         sb.AppendLine("        return item == null ? ApiResponse<" + entityName + ">.Fail(\"数据不存在\") : ApiResponse<" + entityName + ">.Ok(item);");
         sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    #endregion");
+        sb.AppendLine();
+        sb.AppendLine("    #region 写入接口");
         sb.AppendLine();
         sb.AppendLine("    [HttpPost]");
         sb.AppendLine($"    public async Task<ApiResponse<{GetCSharpType(key)}>> Create([FromBody] {entityName}CreateRequest request)");
@@ -196,6 +199,8 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("        await _db.SaveChangesAsync();");
         sb.AppendLine("        return ApiResponse<bool>.Ok(true, \"删除成功\");");
         sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    #endregion");
         sb.AppendLine("}");
         return sb.ToString();
     }
