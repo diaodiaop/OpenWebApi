@@ -27,7 +27,6 @@ public sealed class CSharpCodeGenerator
         var writable = columns.Where(x => !x.IsIdentity && !x.IsComputed && !IsRowVersion(x)).ToList();
         var updateColumns = writable.Where(x => !x.IsPrimaryKey).ToList();
         var createColumns = writable.Where(x => !x.IsPrimaryKey || !x.IsIdentity).ToList();
-        var searchable = columns.FirstOrDefault(x => IsStringType(x));
 
         var model = BuildModel(table, entityName);
         var dto = BuildDtos(entityName, createColumns, updateColumns, key);
