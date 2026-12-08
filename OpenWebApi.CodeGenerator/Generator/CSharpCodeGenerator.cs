@@ -90,7 +90,7 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("using System.ComponentModel.DataAnnotations;");
         sb.AppendLine("using OpenWebApi.Common;");
         sb.AppendLine();
-        sb.AppendLine("namespace OpenWebApi.Dtos;")
+        sb.AppendLine("namespace OpenWebApi.Dtos;");
         sb.AppendLine();
         BuildRequestClass(sb, entityName + "CreateRequest", createColumns);
         BuildRequestClass(sb, entityName + "UpdateRequest", new[] { key }.Concat(updateColumns).ToList());
@@ -131,7 +131,6 @@ public sealed class CSharpCodeGenerator
         sb.AppendLine("using OpenWebApi.Data;");
         sb.AppendLine("using OpenWebApi.Dtos;");
         sb.AppendLine("using OpenWebApi.Models;");
-        sb.AppendLine("using OpenWebApi.Common;");
         sb.AppendLine();
         sb.AppendLine("namespace OpenWebApi.Controllers;");
         sb.AppendLine();
